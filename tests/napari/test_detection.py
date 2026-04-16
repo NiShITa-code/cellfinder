@@ -67,6 +67,43 @@ def test_run_detect_without_inputs():
         assert show_info.called
 
 
+def test_run_detect_without_background_when_skip_classification(
+    get_detect_widget,
+):
+    """Detection-only runs should not require a background image."""
+    with (
+        patch("cellfinder.napari.detect.detect.Worker") as worker,
+        patch("cellfinder.napari.detect.detect.show_info") as show_info,
+    ):
+        get_detect_widget.skip_classification.value = True
+        get_detect_widget.background_image_opt.background_image.value = None
+
+        get_detect_widget.call_button.clicked()
+
+        assert worker.called
+        assert not show_info.called
+        assert worker.call_args.args[0].background_array is None
+
+
+def test_run_detect_without_background_requires_classification(
+    get_detect_widget,
+):
+    """Classification still requires a background image."""
+    with (
+        patch("cellfinder.napari.detect.detect.Worker") as worker,
+        patch("cellfinder.napari.detect.detect.show_info") as show_info,
+    ):
+        get_detect_widget.background_image_opt.background_image.value = None
+
+        get_detect_widget.call_button.clicked()
+
+        assert not worker.called
+        show_info.assert_called_once_with(
+            "A background image must be specified unless "
+            "classification is skipped."
+        )
+
+
 def test_reset_defaults(get_detect_widget):
     """Smoke test that restore defaults doesn't error."""
     get_detect_widget.reset_button.clicked()

@@ -380,9 +380,17 @@ def detect_widget() -> FunctionGui:
         cell_layer_opt()
 
         signal_image = options["signal_image"]
+        background_image = options["background_image"]
 
-        if signal_image is None or options["background_image"] is None:
-            show_info("Both signal and background images must be specified.")
+        if signal_image is None:
+            show_info("A signal image must be specified.")
+            return
+
+        if not skip_classification and background_image is None:
+            show_info(
+                "A background image must be specified unless "
+                "classification is skipped."
+            )
             return
 
         detected_cells = []
@@ -401,7 +409,7 @@ def detect_widget() -> FunctionGui:
 
         data_inputs = DataInputs(
             signal_image.data,
-            options["background_image"].data,
+            None if background_image is None else background_image.data,
             voxel_size_z,
             voxel_size_y,
             voxel_size_x,
